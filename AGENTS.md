@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All app state lives in the in-memory `DemoProvider` (`src/lib/demo-store.tsx`); only the simulated role is kept in localStorage — this is a front-end-only mockup with no backend.
+- Business rules (role → modules, incident transitions, shift conflicts, assistant matching) are pure functions in `src/lib/*.ts`, covered by `src/test/rules.test.ts`; keep UI free of rule logic.
+- Signed-in screens are children of the pathless `_espace` layout, which redirects to `/` without a role and blocks modules the role cannot access.
+- Seed dates are local ISO strings without timezone so SSR and client format them identically.
