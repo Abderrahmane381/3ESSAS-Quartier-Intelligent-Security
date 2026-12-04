@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- All app state lives in the in-memory `DemoProvider` (`src/lib/demo-store.tsx`); only the simulated role is kept in localStorage — this is a front-end-only mockup with no backend.
-- Business rules (role → modules, incident transitions, shift conflicts, assistant matching) are pure functions in `src/lib/*.ts`, covered by `src/test/rules.test.ts`; keep UI free of rule logic.
-- Signed-in screens are children of the pathless `_espace` layout, which redirects to `/` without a role and blocks modules the role cannot access.
-- Seed dates are local ISO strings without timezone so SSR and client format them identically.
+- This is a public, front-end-only promotional site for the 3ESSAS V2 residential-parking SaaS concept; it has no operational application, authentication, backend or persistent state.
+- Shared marketing content and configuration live in `src/lib/site-content.ts` and `src/lib/site-config.ts`; keep contact details and team roles empty until supplied.
+- Public pages use the shared shell in `src/routes/__root.tsx`; every content route owns its SEO metadata.
+- Contact validation is a pure function covered by tests; the form only demonstrates validation and never claims to send a message.

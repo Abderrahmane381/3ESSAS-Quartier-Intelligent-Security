@@ -10,129 +10,79 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as EspaceRouteImport } from './routes/_espace'
-import { Route as EspaceAgentsRouteImport } from './routes/_espace.agents'
-import { Route as EspaceAssistantRouteImport } from './routes/_espace.assistant'
-import { Route as EspaceParkingRouteImport } from './routes/_espace.parking'
-import { Route as EspaceResidentsRouteImport } from './routes/_espace.residents'
-import { Route as EspaceTableauDeBordRouteImport } from './routes/_espace.tableau-de-bord'
-import { Route as EspaceIncidentsIndexRouteImport } from './routes/_espace.incidents.index'
-import { Route as EspaceIncidentsRefRouteImport } from './routes/_espace.incidents.$ref'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FonctionnalitesRouteImport } from './routes/fonctionnalites'
+import { Route as PerspectivesRouteImport } from './routes/perspectives'
+import { Route as ProjetRouteImport } from './routes/projet'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EspaceRoute = EspaceRouteImport.update({
-  id: '/_espace',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EspaceAgentsRoute = EspaceAgentsRouteImport.update({
-  id: '/agents',
-  path: '/agents',
-  getParentRoute: () => EspaceRoute,
+const FonctionnalitesRoute = FonctionnalitesRouteImport.update({
+  id: '/fonctionnalites',
+  path: '/fonctionnalites',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const EspaceAssistantRoute = EspaceAssistantRouteImport.update({
-  id: '/assistant',
-  path: '/assistant',
-  getParentRoute: () => EspaceRoute,
+const PerspectivesRoute = PerspectivesRouteImport.update({
+  id: '/perspectives',
+  path: '/perspectives',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const EspaceParkingRoute = EspaceParkingRouteImport.update({
-  id: '/parking',
-  path: '/parking',
-  getParentRoute: () => EspaceRoute,
-} as any)
-const EspaceResidentsRoute = EspaceResidentsRouteImport.update({
-  id: '/residents',
-  path: '/residents',
-  getParentRoute: () => EspaceRoute,
-} as any)
-const EspaceTableauDeBordRoute = EspaceTableauDeBordRouteImport.update({
-  id: '/tableau-de-bord',
-  path: '/tableau-de-bord',
-  getParentRoute: () => EspaceRoute,
-} as any)
-const EspaceIncidentsIndexRoute = EspaceIncidentsIndexRouteImport.update({
-  id: '/incidents/',
-  path: '/incidents/',
-  getParentRoute: () => EspaceRoute,
-} as any)
-const EspaceIncidentsRefRoute = EspaceIncidentsRefRouteImport.update({
-  id: '/incidents/$ref',
-  path: '/incidents/$ref',
-  getParentRoute: () => EspaceRoute,
+const ProjetRoute = ProjetRouteImport.update({
+  id: '/projet',
+  path: '/projet',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/agents': typeof EspaceAgentsRoute
-  '/assistant': typeof EspaceAssistantRoute
-  '/parking': typeof EspaceParkingRoute
-  '/residents': typeof EspaceResidentsRoute
-  '/tableau-de-bord': typeof EspaceTableauDeBordRoute
-  '/incidents/$ref': typeof EspaceIncidentsRefRoute
-  '/incidents/': typeof EspaceIncidentsIndexRoute
+  '/contact': typeof ContactRoute
+  '/fonctionnalites': typeof FonctionnalitesRoute
+  '/perspectives': typeof PerspectivesRoute
+  '/projet': typeof ProjetRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/agents': typeof EspaceAgentsRoute
-  '/assistant': typeof EspaceAssistantRoute
-  '/parking': typeof EspaceParkingRoute
-  '/residents': typeof EspaceResidentsRoute
-  '/tableau-de-bord': typeof EspaceTableauDeBordRoute
-  '/incidents/$ref': typeof EspaceIncidentsRefRoute
-  '/incidents': typeof EspaceIncidentsIndexRoute
+  '/contact': typeof ContactRoute
+  '/fonctionnalites': typeof FonctionnalitesRoute
+  '/perspectives': typeof PerspectivesRoute
+  '/projet': typeof ProjetRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_espace': typeof EspaceRouteWithChildren
-  '/_espace/agents': typeof EspaceAgentsRoute
-  '/_espace/assistant': typeof EspaceAssistantRoute
-  '/_espace/parking': typeof EspaceParkingRoute
-  '/_espace/residents': typeof EspaceResidentsRoute
-  '/_espace/tableau-de-bord': typeof EspaceTableauDeBordRoute
-  '/_espace/incidents/$ref': typeof EspaceIncidentsRefRoute
-  '/_espace/incidents/': typeof EspaceIncidentsIndexRoute
+  '/contact': typeof ContactRoute
+  '/fonctionnalites': typeof FonctionnalitesRoute
+  '/perspectives': typeof PerspectivesRoute
+  '/projet': typeof ProjetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/agents'
-    | '/assistant'
-    | '/parking'
-    | '/residents'
-    | '/tableau-de-bord'
-    | '/incidents/$ref'
-    | '/incidents/'
+  fullPaths: '/' | '/contact' | '/fonctionnalites' | '/perspectives' | '/projet'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/agents'
-    | '/assistant'
-    | '/parking'
-    | '/residents'
-    | '/tableau-de-bord'
-    | '/incidents/$ref'
-    | '/incidents'
+  to: '/' | '/contact' | '/fonctionnalites' | '/perspectives' | '/projet'
   id:
     | '__root__'
     | '/'
-    | '/_espace'
-    | '/_espace/agents'
-    | '/_espace/assistant'
-    | '/_espace/parking'
-    | '/_espace/residents'
-    | '/_espace/tableau-de-bord'
-    | '/_espace/incidents/$ref'
-    | '/_espace/incidents/'
+    | '/contact'
+    | '/fonctionnalites'
+    | '/perspectives'
+    | '/projet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  EspaceRoute: typeof EspaceRouteWithChildren
+  ContactRoute: typeof ContactRoute
+  FonctionnalitesRoute: typeof FonctionnalitesRoute
+  PerspectivesRoute: typeof PerspectivesRoute
+  ProjetRoute: typeof ProjetRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -144,91 +94,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_espace': {
-      id: '/_espace'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof EspaceRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_espace/agents': {
-      id: '/_espace/agents'
-      path: '/agents'
-      fullPath: '/agents'
-      preLoaderRoute: typeof EspaceAgentsRouteImport
-      parentRoute: typeof EspaceRoute
+    '/fonctionnalites': {
+      id: '/fonctionnalites'
+      path: '/fonctionnalites'
+      fullPath: '/fonctionnalites'
+      preLoaderRoute: typeof FonctionnalitesRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_espace/assistant': {
-      id: '/_espace/assistant'
-      path: '/assistant'
-      fullPath: '/assistant'
-      preLoaderRoute: typeof EspaceAssistantRouteImport
-      parentRoute: typeof EspaceRoute
+    '/perspectives': {
+      id: '/perspectives'
+      path: '/perspectives'
+      fullPath: '/perspectives'
+      preLoaderRoute: typeof PerspectivesRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_espace/parking': {
-      id: '/_espace/parking'
-      path: '/parking'
-      fullPath: '/parking'
-      preLoaderRoute: typeof EspaceParkingRouteImport
-      parentRoute: typeof EspaceRoute
-    }
-    '/_espace/residents': {
-      id: '/_espace/residents'
-      path: '/residents'
-      fullPath: '/residents'
-      preLoaderRoute: typeof EspaceResidentsRouteImport
-      parentRoute: typeof EspaceRoute
-    }
-    '/_espace/tableau-de-bord': {
-      id: '/_espace/tableau-de-bord'
-      path: '/tableau-de-bord'
-      fullPath: '/tableau-de-bord'
-      preLoaderRoute: typeof EspaceTableauDeBordRouteImport
-      parentRoute: typeof EspaceRoute
-    }
-    '/_espace/incidents/': {
-      id: '/_espace/incidents/'
-      path: '/incidents'
-      fullPath: '/incidents/'
-      preLoaderRoute: typeof EspaceIncidentsIndexRouteImport
-      parentRoute: typeof EspaceRoute
-    }
-    '/_espace/incidents/$ref': {
-      id: '/_espace/incidents/$ref'
-      path: '/incidents/$ref'
-      fullPath: '/incidents/$ref'
-      preLoaderRoute: typeof EspaceIncidentsRefRouteImport
-      parentRoute: typeof EspaceRoute
+    '/projet': {
+      id: '/projet'
+      path: '/projet'
+      fullPath: '/projet'
+      preLoaderRoute: typeof ProjetRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface EspaceRouteChildren {
-  EspaceAgentsRoute: typeof EspaceAgentsRoute
-  EspaceAssistantRoute: typeof EspaceAssistantRoute
-  EspaceParkingRoute: typeof EspaceParkingRoute
-  EspaceResidentsRoute: typeof EspaceResidentsRoute
-  EspaceTableauDeBordRoute: typeof EspaceTableauDeBordRoute
-  EspaceIncidentsRefRoute: typeof EspaceIncidentsRefRoute
-  EspaceIncidentsIndexRoute: typeof EspaceIncidentsIndexRoute
-}
-
-const EspaceRouteChildren: EspaceRouteChildren = {
-  EspaceAgentsRoute: EspaceAgentsRoute,
-  EspaceAssistantRoute: EspaceAssistantRoute,
-  EspaceParkingRoute: EspaceParkingRoute,
-  EspaceResidentsRoute: EspaceResidentsRoute,
-  EspaceTableauDeBordRoute: EspaceTableauDeBordRoute,
-  EspaceIncidentsRefRoute: EspaceIncidentsRefRoute,
-  EspaceIncidentsIndexRoute: EspaceIncidentsIndexRoute,
-}
-
-const EspaceRouteWithChildren =
-  EspaceRoute._addFileChildren(EspaceRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  EspaceRoute: EspaceRouteWithChildren,
+  ContactRoute: ContactRoute,
+  FonctionnalitesRoute: FonctionnalitesRoute,
+  PerspectivesRoute: PerspectivesRoute,
+  ProjetRoute: ProjetRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

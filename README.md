@@ -1,29 +1,23 @@
-# Welcome to your Lovable project
+# 3ESSAS — Site promotionnel V2
 
-This project was built with [Lovable](https://lovable.dev).
+Site vitrine front-end du projet académique et entrepreneurial **3ESSAS — Sécurité Intelligente de quartier**, plateforme SaaS envisagée pour la gestion des parkings résidentiels et la coordination des gardiens.
 
-## Build with Lovable
+## Pages
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+- Accueil : problématique, solution, fonctionnement et rôles.
+- Fonctionnalités : les sept fonctions du périmètre MVP.
+- Perspectives : sept familles d’IA à étudier et roadmap en cinq phases.
+- Projet : vision, périmètre pilote et équipe 3ESSAS-TEAM.
+- Contact : préparation d’un e-mail après validation du formulaire.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+Le site ne contient ni backend, ni authentification, ni service opérationnel. Le formulaire ne stocke et ne transmet aucune donnée : il ouvre la messagerie du visiteur après confirmation.
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Développement
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
+bun run test
 ```
 
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+Stack : TanStack Start, React, TypeScript et Tailwind CSS v4.

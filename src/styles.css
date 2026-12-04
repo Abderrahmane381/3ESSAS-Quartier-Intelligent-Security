@@ -1,18 +1,11 @@
 /*
- * Tailwind v4 entry. Keep every @import in this top block.
- * Web fonts are loaded with <link> in src/routes/__root.tsx.
+ * Tailwind v4 entry. Web fonts are loaded with <link> in src/routes/__root.tsx.
  */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
-
-/*
- * 3ESSAS design system — sober, institutional navy on a light, cool background.
- * All colors are oklch tokens. Status tones (success / warning / danger / info / neutral)
- * each have a strong and a soft variant used by badges, alerts and the parking grid.
- */
 
 @theme inline {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -25,6 +18,7 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -46,6 +40,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+
+  --color-teal: var(--teal);
+  --color-teal-strong: var(--teal-strong);
+  --color-teal-soft: var(--teal-soft);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-line: var(--hero-line);
 
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -74,29 +76,37 @@
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.65rem;
   --banner-h: 2rem;
 
-  --background: oklch(0.975 0.006 250);
-  --foreground: oklch(0.22 0.045 262);
+  --background: oklch(0.982 0.005 240);
+  --foreground: oklch(0.24 0.045 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.045 262);
+  --card-foreground: oklch(0.24 0.045 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.045 262);
-  --primary: oklch(0.3 0.085 262);
+  --popover-foreground: oklch(0.24 0.045 262);
+  --primary: oklch(0.265 0.075 262);
   --primary-foreground: oklch(0.985 0.004 250);
-  --primary-soft: oklch(0.94 0.025 258);
-  --secondary: oklch(0.945 0.014 255);
-  --secondary-foreground: oklch(0.3 0.085 262);
-  --muted: oklch(0.95 0.009 255);
-  --muted-foreground: oklch(0.5 0.03 258);
-  --accent: oklch(0.93 0.022 256);
-  --accent-foreground: oklch(0.3 0.085 262);
+  --primary-soft: oklch(0.945 0.025 245);
+  --secondary: oklch(0.95 0.014 240);
+  --secondary-foreground: oklch(0.265 0.075 262);
+  --muted: oklch(0.955 0.009 240);
+  --muted-foreground: oklch(0.49 0.028 255);
+  --accent: oklch(0.94 0.025 220);
+  --accent-foreground: oklch(0.265 0.075 262);
   --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: oklch(0.985 0.004 250);
-  --border: oklch(0.9 0.013 255);
-  --input: oklch(0.88 0.015 255);
-  --ring: oklch(0.48 0.11 262);
+  --border: oklch(0.9 0.013 245);
+  --input: oklch(0.86 0.018 245);
+  --ring: oklch(0.48 0.11 210);
+
+  --teal: oklch(0.79 0.115 185);
+  --teal-strong: oklch(0.43 0.09 190);
+  --teal-soft: oklch(0.94 0.04 185);
+  --hero: oklch(0.22 0.065 262);
+  --hero-foreground: oklch(0.98 0.006 240);
+  --hero-muted: oklch(0.77 0.025 245);
+  --hero-line: oklch(0.38 0.05 250 / 55%);
 
   --success: oklch(0.48 0.12 155);
   --success-soft: oklch(0.95 0.045 155);
@@ -106,25 +116,25 @@
   --danger-soft: oklch(0.95 0.03 25);
   --info: oklch(0.45 0.12 250);
   --info-soft: oklch(0.945 0.03 250);
-  --banner: oklch(0.86 0.11 85);
+  --banner: oklch(0.88 0.105 88);
   --banner-foreground: oklch(0.28 0.06 60);
 
   --chart-1: oklch(0.3 0.085 262);
-  --chart-2: oklch(0.55 0.1 240);
-  --chart-3: oklch(0.7 0.08 230);
+  --chart-2: oklch(0.55 0.1 210);
+  --chart-3: oklch(0.7 0.08 185);
   --chart-4: oklch(0.62 0.13 65);
   --chart-5: oklch(0.52 0.19 27);
 
-  --sidebar: oklch(0.24 0.07 262);
-  --sidebar-foreground: oklch(0.9 0.02 255);
-  --sidebar-primary: oklch(0.985 0.004 250);
-  --sidebar-primary-foreground: oklch(0.24 0.07 262);
+  --sidebar: var(--hero);
+  --sidebar-foreground: var(--hero-muted);
+  --sidebar-primary: var(--hero-foreground);
+  --sidebar-primary-foreground: var(--hero);
   --sidebar-accent: oklch(0.31 0.075 262);
-  --sidebar-accent-foreground: oklch(0.985 0.004 250);
-  --sidebar-border: oklch(0.34 0.06 262);
-  --sidebar-ring: oklch(0.6 0.1 255);
+  --sidebar-accent-foreground: var(--hero-foreground);
+  --sidebar-border: var(--hero-line);
+  --sidebar-ring: var(--teal);
 
-  --shadow-card: 0 1px 2px oklch(0.22 0.045 262 / 6%), 0 4px 16px -8px oklch(0.22 0.045 262 / 12%);
+  --shadow-card: 0 1px 2px oklch(0.22 0.045 262 / 5%), 0 14px 36px -22px oklch(0.22 0.045 262 / 25%);
 }
 
 @layer base {
@@ -133,6 +143,8 @@
   }
 
   html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--banner-h) + 5rem);
     font-family: var(--font-sans);
   }
 
@@ -142,25 +154,58 @@
     font-feature-settings: "ss01";
     -webkit-font-smoothing: antialiased;
   }
+
+  ::selection {
+    background-color: var(--color-teal-soft);
+    color: var(--color-primary);
+  }
 }
 
 @utility shadow-card {
   box-shadow: var(--shadow-card);
 }
 
-/* Diagonal hatching for unavailable parking places */
 @utility hatch {
-  background-image: repeating-linear-gradient(
-    135deg,
-    var(--color-muted) 0 6px,
-    var(--color-border) 6px 8px
-  );
+  background-image: repeating-linear-gradient(135deg, var(--color-muted) 0 6px, var(--color-border) 6px 8px);
 }
 
-/* Subtle grid used on the login brand panel */
-@utility grid-lines {
+@utility hero-grid {
   background-image:
-    linear-gradient(oklch(1 0 0 / 6%) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(1 0 0 / 6%) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(oklch(0.55 0.08 220 / 9%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.55 0.08 220 / 9%) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 650ms ease, transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dashboard-float {
+  animation: dashboard-enter 800ms 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-enter {
+  animation: hero-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dashboard-enter {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .dashboard-float, .hero-enter { opacity: 1; transform: none; animation: none; transition: none; }
 }
