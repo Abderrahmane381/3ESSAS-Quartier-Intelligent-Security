@@ -7,3 +7,8 @@
 - [x] Vérifier les routes, les règles de contenu, le formulaire et le rendu ordinateur/mobile.
 - [x] Intégrer l’adresse e-mail publique fournie.
 - [x] Présenter le nom collectif « 3ESSAS-TEAM » sans inventer de fonctions individuelles.
+
+## Archive de la maquette originale
+
+- [x] Restaurer la maquette originale complète dans `maquette/`, sans modifier le site vitrine.
+- [x] Vérifier les fichiers récupérés et les tests, puis enregistrer les changements pour la synchronisation GitHub.

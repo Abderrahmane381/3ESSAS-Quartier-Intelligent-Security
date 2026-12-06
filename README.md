@@ -21,3 +21,7 @@ bun run test
 ```
 
 Stack : TanStack Start, React, TypeScript et Tailwind CSS v4.
+
+## Maquette originale
+
+Le dossier [`maquette/`](./maquette/README.md) contient le projet applicatif fictif original, indépendant du site promotionnel V2 : connexion simulée, tableau de bord, incidents, agents et missions, parking, résidents et cartes, assistant documentaire expérimental. Consultez son README pour l'exécuter et lancer ses tests.

@@ -35,3 +35,4 @@ use the editor.
 - Shared marketing content and configuration live in `src/lib/site-content.ts` and `src/lib/site-config.ts`; keep contact details and team roles empty until supplied.
 - Public pages use the shared shell in `src/routes/__root.tsx`; every content route owns its SEO metadata.
 - Contact validation is a pure function covered by tests; the form only demonstrates validation and never claims to send a message.
+- Keep the historical mockup in `maquette/` as an independent TanStack Start project, outside the root site's routes and imports, so archiving it does not replace the promotional site.
