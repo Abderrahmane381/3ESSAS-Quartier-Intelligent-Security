@@ -10,9 +10,18 @@ export function StatusBadge({ value, className }: { value: string; className?: s
   );
 }
 
-export function ModuleTagBadge({ tag, className }: { tag: "Conditionnel" | "Expérimental"; className?: string }) {
+export function ModuleTagBadge({
+  tag,
+  className,
+}: {
+  tag: "Conditionnel" | "Expérimental";
+  className?: string;
+}) {
   return (
-    <Badge variant={tag === "Conditionnel" ? "conditional" : "experimental"} className={cn("font-medium", className)}>
+    <Badge
+      variant={tag === "Conditionnel" ? "conditional" : "experimental"}
+      className={cn("font-medium", className)}
+    >
       {tag}
     </Badge>
   );

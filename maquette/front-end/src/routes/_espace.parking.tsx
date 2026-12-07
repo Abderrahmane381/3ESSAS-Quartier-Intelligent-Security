@@ -21,7 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDemoWithRole } from "@/lib/demo-store";
 import { fmtDateTime } from "@/lib/format";
-import { PARKING_ZONES, PLACE_STATES, type Place, type PlaceState } from "@/lib/mock-data";
+import { PLACE_STATES, type Place, type PlaceState } from "@/lib/mock-data";
 import { canEditParking } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
@@ -46,11 +46,11 @@ const CELL: Record<PlaceState, string> = {
 };
 
 function ParkingPage() {
-  const { places, placeHistory, role } = useDemoWithRole();
+  const { places, placeHistory, role, zones } = useDemoWithRole();
   const [zoneFilter, setZoneFilter] = useState("all");
   const [selected, setSelected] = useState<Place | null>(null);
   const editable = canEditParking(role);
-  const zones = PARKING_ZONES.filter((z) => zoneFilter === "all" || z.id === zoneFilter);
+  const visibleZones = zones.filter((z) => zoneFilter === "all" || z.id === zoneFilter);
 
   const count = (s: PlaceState) => places.filter((p) => p.etat === s).length;
 
@@ -70,7 +70,7 @@ function ParkingPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Toutes les zones</SelectItem>
-              {PARKING_ZONES.map((z) => (
+              {zones.map((z) => (
                 <SelectItem key={z.id} value={z.id}>
                   {z.nom}
                 </SelectItem>
@@ -90,7 +90,7 @@ function ParkingPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {zones.map((z) => {
+        {visibleZones.map((z) => {
           const zp = places.filter((p) => p.zoneId === z.id);
           return (
             <Card key={z.id} className="shadow-card">
@@ -209,7 +209,7 @@ function PlaceDialog({ place, onClose }: { place: Place | null; onClose: () => v
                 <Label htmlFor="motif">Motif (facultatif)</Label>
                 <Input id="motif" value={motif} onChange={(e) => setMotif(e.target.value)} placeholder="ex. travaux, véhicule parti…" />
               </div>
-              <SimulatedNote>Mise à jour manuelle simulée : aucun capteur n'est connecté.</SimulatedNote>
+              <SimulatedNote>Mise à jour manuelle : aucun capteur n'est connecté, chaque changement est historisé.</SimulatedNote>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={close}>
@@ -219,9 +219,10 @@ function PlaceDialog({ place, onClose }: { place: Place | null; onClose: () => v
                 disabled={!etat}
                 onClick={() => {
                   if (!etat) return;
-                  setPlaceState(place.id, etat, motif.trim() || undefined);
-                  toast.success(`Place ${place.id} : ${place.etat} → ${etat} (simulation)`);
-                  close();
+                  void setPlaceState(place.id, etat, motif.trim() || undefined).then(() => {
+                    toast.success(`Place ${place.id} : ${place.etat} → ${etat}`);
+                    close();
+                  });
                 }}
               >
                 Enregistrer

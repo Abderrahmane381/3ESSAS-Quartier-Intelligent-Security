@@ -1,10 +1,5 @@
 export type RoleId =
-  | "resident"
-  | "agent_parking"
-  | "gardien"
-  | "gestionnaire"
-  | "responsable_securite"
-  | "admin";
+  "resident" | "agent_parking" | "gardien" | "gestionnaire" | "responsable_securite" | "admin";
 
 export type ModuleId = "dashboard" | "incidents" | "agents" | "parking" | "residents" | "assistant";
 
@@ -21,7 +16,11 @@ export type ModuleTag = "Conditionnel" | "Expérimental";
 
 export const MODULES: Record<
   ModuleId,
-  { label: string; path: "/tableau-de-bord" | "/incidents" | "/agents" | "/parking" | "/residents" | "/assistant"; tag?: ModuleTag }
+  {
+    label: string;
+    path: "/tableau-de-bord" | "/incidents" | "/agents" | "/parking" | "/residents" | "/assistant";
+    tag?: ModuleTag;
+  }
 > = {
   dashboard: { label: "Tableau de bord", path: "/tableau-de-bord" },
   incidents: { label: "Incidents", path: "/incidents" },

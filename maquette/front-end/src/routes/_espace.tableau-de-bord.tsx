@@ -9,8 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDemo } from "@/lib/demo-store";
 import { fmtDuration, fmtShort } from "@/lib/format";
-import { INCIDENT_STATUSES, SITES, averageTakeChargeMinutes, isOpen } from "@/lib/incidents";
-import { AGENTS, PARKING_ZONES, REF_NOW, agentName } from "@/lib/mock-data";
+import { INCIDENT_STATUSES, averageTakeChargeMinutes, isOpen } from "@/lib/incidents";
 
 export const Route = createFileRoute("/_espace/tableau-de-bord")({
   head: () => ({
@@ -35,24 +34,24 @@ const PERIODS = [
 
 type Activity = { id: string; date: string; titre: string; detail: string; badge?: string };
 
-function inPeriod(iso: string, minutes: number) {
-  return differenceInMinutes(parseISO(REF_NOW), parseISO(iso)) <= minutes;
+function inPeriod(iso: string, minutes: number, now: string) {
+  return differenceInMinutes(parseISO(now), parseISO(iso)) <= minutes;
 }
 
 function DashboardPage() {
-  const { incidents, missions, places, placeHistory, pointages } = useDemo();
+  const { incidents, missions, places, placeHistory, pointages, agentName, zones, sites, agents, now } = useDemo();
   const [site, setSite] = useState<string>("all");
   const [periodId, setPeriodId] = useState<string>("7j");
   const period = PERIODS.find((p) => p.id === periodId)!;
 
   const data = useMemo(() => {
     const siteOk = (s: string) => site === "all" || s === site;
-    const inc = incidents.filter((i) => siteOk(i.site) && inPeriod(i.date, period.minutes));
+    const inc = incidents.filter((i) => siteOk(i.site) && inPeriod(i.date, period.minutes, now));
     const open = inc.filter((i) => isOpen(i.statut));
     const urgent = open.filter((i) => i.priorite === "Haute" || i.priorite === "Critique");
     const mis = missions.filter((m) => siteOk(m.site));
-    const zones = PARKING_ZONES.filter((z) => siteOk(z.site)).map((z) => z.id);
-    const pl = places.filter((p) => zones.includes(p.zoneId));
+    const zoneIds = zones.filter((z) => siteOk(z.site)).map((z) => z.id);
+    const pl = places.filter((p) => zoneIds.includes(p.zoneId));
     const libres = pl.filter((p) => p.etat === "Libre").length;
     const occupees = pl.filter((p) => p.etat === "Occupée").length;
     const indispo = pl.filter((p) => p.etat === "Indisponible").length;
@@ -70,7 +69,7 @@ function DashboardPage() {
         })),
       ),
       ...placeHistory
-        .filter((h) => zones.includes(h.placeId.split("-")[0] ?? ""))
+        .filter((h) => zoneIds.includes(h.placeId.split("-")[0] ?? ""))
         .map((h) => ({
           id: h.id,
           date: h.date,
@@ -105,13 +104,13 @@ function DashboardPage() {
       activity,
       incCount: inc.length,
     };
-  }, [incidents, missions, places, placeHistory, pointages, site, period.minutes]);
+  }, [incidents, missions, places, placeHistory, pointages, site, period.minutes, now, zones, agentName]);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Tableau de bord gestionnaire"
-        description={`Vue d'ensemble simulée, calculée sur les données fictives de la maquette (référence : 14/11/2026 10:00).`}
+        description={`Vue d'ensemble calculée en direct sur la base de données (référence : ${fmtShort(now)}).`}
         actions={
           <>
             <Select value={site} onValueChange={setSite}>
@@ -120,9 +119,9 @@ function DashboardPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tous les sites</SelectItem>
-                {SITES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
+                {sites.map((s) => (
+                  <SelectItem key={s.code} value={s.name}>
+                    {s.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -145,7 +144,7 @@ function DashboardPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={TriangleAlert} label="Incidents ouverts" value={String(data.open)} hint={`dont ${data.urgent} de priorité haute ou critique`} />
-        <Kpi icon={ListChecks} label="Missions en cours" value={String(data.enCours)} hint={`${data.planifiees} autre(s) planifiée(s) — ${AGENTS.length} agents fictifs`} />
+        <Kpi icon={ListChecks} label="Missions en cours" value={String(data.enCours)} hint={`${data.planifiees} autre(s) planifiée(s) — ${agents.length} agents`} />
         <Kpi
           icon={Car}
           label="Places libres / occupées"

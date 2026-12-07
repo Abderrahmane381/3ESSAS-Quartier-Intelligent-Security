@@ -39,7 +39,9 @@ function EspaceLayout() {
       <SidebarInset>
         <header className="sticky top-(--banner-h) z-20 flex h-12 items-center gap-3 border-b bg-background/90 px-3 backdrop-blur sm:px-5">
           <SidebarTrigger aria-label="Afficher ou masquer le menu" />
-          <span className="text-sm font-medium text-muted-foreground">{mod ? MODULES[mod].label : "3ESSAS"}</span>
+          <span className="text-sm font-medium text-muted-foreground">
+            {mod ? MODULES[mod].label : "3ESSAS"}
+          </span>
           <Badge variant="outline" className="ml-auto font-medium">
             Rôle : {roleLabel(role)}
           </Badge>
@@ -52,7 +54,8 @@ function EspaceLayout() {
               <Lock className="mx-auto size-8 text-muted-foreground" />
               <h1 className="mt-4 text-lg font-semibold">Module non accessible pour ce rôle</h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                Le rôle simulé « {roleLabel(role)} » n'a pas accès au module « {MODULES[mod!].label} ».
+                Le rôle simulé « {roleLabel(role)} » n'a pas accès au module « {MODULES[mod!].label}{" "}
+                ».
               </p>
               <Button asChild className="mt-6">
                 <Link to={homePathForRole(role)}>Aller à mon premier module</Link>

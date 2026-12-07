@@ -23,8 +23,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useDemo } from "@/lib/demo-store";
 import { fmtDateTime } from "@/lib/format";
-import { CATEGORIES, INCIDENT_STATUSES, PRIORITIES, SITES, ZONES, type Priority } from "@/lib/incidents";
-import { agentName } from "@/lib/mock-data";
+import { CATEGORIES, INCIDENT_STATUSES, PRIORITIES, ZONES, type Priority } from "@/lib/incidents";
 
 export const Route = createFileRoute("/_espace/incidents/")({
   head: () => ({
@@ -41,7 +40,7 @@ export const Route = createFileRoute("/_espace/incidents/")({
 });
 
 function IncidentsPage() {
-  const { incidents } = useDemo();
+  const { incidents, agentName } = useDemo();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [statut, setStatut] = useState("all");
@@ -160,7 +159,7 @@ function IncidentsPage() {
 }
 
 function DeclareDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const { addIncident } = useDemo();
+  const { addIncident, sites } = useDemo();
   const navigate = useNavigate();
   const [categorie, setCategorie] = useState("");
   const [priorite, setPriorite] = useState<Priority>("Moyenne");
@@ -178,19 +177,21 @@ function DeclareDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     setError(null);
   }
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!categorie || !site || !zone || description.trim().length < 10) {
       setError("Renseignez la catégorie, le site, la zone et une description d'au moins 10 caractères.");
       return;
     }
-    const ref = addIncident({ categorie, priorite, site, zone, description: description.trim() });
-    toast.success(`Incident ${ref} déclaré (simulation)`, {
-      description: "Aucun service réel n'a été prévenu.",
-    });
-    reset();
-    onOpenChange(false);
-    navigate({ to: "/incidents/$ref", params: { ref } });
+    try {
+      const ref = await addIncident({ categorie, priorite, site, zone, description: description.trim() });
+      toast.success(`Incident ${ref} déclaré`);
+      reset();
+      onOpenChange(false);
+      navigate({ to: "/incidents/$ref", params: { ref } });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Déclaration refusée");
+    }
   }
 
   return (
@@ -250,9 +251,9 @@ function DeclareDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                   <SelectValue placeholder="Choisir…" />
                 </SelectTrigger>
                 <SelectContent>
-                  {SITES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
+                  {sites.map((s) => (
+                    <SelectItem key={s.code} value={s.name}>
+                      {s.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

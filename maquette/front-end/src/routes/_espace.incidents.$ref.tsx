@@ -14,7 +14,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useDemoWithRole } from "@/lib/demo-store";
 import { fmtDateTime, fmtDuration } from "@/lib/format";
 import { INCIDENT_STATUSES, nextStatuses, takeChargeMinutes, type IncidentStatus } from "@/lib/incidents";
-import { AGENTS, agentName } from "@/lib/mock-data";
 import { canManageIncidents, canWorkIncidents } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +41,7 @@ function allowedFor(role: Parameters<typeof canManageIncidents>[0], options: Inc
 
 function IncidentDetailPage() {
   const { ref } = Route.useParams();
-  const { incidents, role, changeIncidentStatus } = useDemoWithRole();
+  const { incidents, role, changeIncidentStatus, agents, agentName } = useDemoWithRole();
   const incident = incidents.find((i) => i.ref === ref);
 
   const [next, setNext] = useState<string>("");
@@ -65,17 +64,17 @@ function IncidentDetailPage() {
   const options = allowedFor(role, nextStatuses(incident.statut));
   const reachedIndex = INCIDENT_STATUSES.indexOf(incident.statut);
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!next) return setError("Choisissez le nouveau statut.");
     if (next === "Affecté" && !agentId) return setError("Choisissez l'agent à affecter.");
     if (next === "Rejeté" && commentaire.trim() === "") return setError("Indiquez le motif du rejet.");
-    const ok = changeIncidentStatus(incident!.ref, next as IncidentStatus, {
+    const ok = await changeIncidentStatus(incident!.ref, next as IncidentStatus, {
       agentId: agentId || undefined,
       commentaire: commentaire.trim() || undefined,
     });
     if (!ok) return setError("Ce changement de statut n'est pas autorisé.");
-    toast.success(`Statut passé à « ${next} » (simulation)`);
+    toast.success(`Statut passé à « ${next} »`);
     setNext("");
     setAgentId("");
     setCommentaire("");
@@ -206,7 +205,7 @@ function IncidentDetailPage() {
                         <SelectValue placeholder="Choisir un agent fictif…" />
                       </SelectTrigger>
                       <SelectContent>
-                        {AGENTS.map((a) => (
+                        {agents.map((a) => (
                           <SelectItem key={a.id} value={a.id}>
                             {a.nom} — {a.fonction}
                           </SelectItem>

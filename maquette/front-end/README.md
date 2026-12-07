@@ -7,12 +7,12 @@ This folder preserves the original French, front-end-only 3ESSAS mockup from com
 From the repository root:
 
 ```sh
-cd maquette
+cd maquette/front-end
 bun install
 bun run dev
 ```
 
-Open the local address printed by the development server. Run only one project at a time if both use the same port.
+Open the local address printed by the development server. The API backend lives in `../backend` (see the root `README.md`); this app still runs on its own in-memory demo data.
 
 ## Tests
 

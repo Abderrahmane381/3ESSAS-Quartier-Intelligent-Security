@@ -7,15 +7,24 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { SOURCES, answerQuestion, type AssistantAnswer } from "@/lib/assistant";
+import { useDemoWithRole } from "@/lib/demo-store";
+import type { AssistantAnswer } from "@/lib/assistant";
 
 export const Route = createFileRoute("/_espace/assistant")({
   head: () => ({
     meta: [
       { title: "Assistant IA (expérimental) — 3ESSAS (maquette)" },
-      { name: "description", content: "Assistant documentaire simulé : réponses citant leurs sources fictives, refus en l'absence de source." },
+      {
+        name: "description",
+        content:
+          "Assistant documentaire simulé : réponses citant leurs sources fictives, refus en l'absence de source.",
+      },
       { property: "og:title", content: "Assistant IA (expérimental) — 3ESSAS (maquette)" },
-      { property: "og:description", content: "Assistant documentaire simulé : réponses citant leurs sources fictives, refus en l'absence de source." },
+      {
+        property: "og:description",
+        content:
+          "Assistant documentaire simulé : réponses citant leurs sources fictives, refus en l'absence de source.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -33,26 +42,25 @@ const SUGGESTIONS = [
 type Exchange = { id: number; question: string; answer: AssistantAnswer | null };
 
 function AssistantPage() {
+  const { askAssistant, assistantSources } = useDemoWithRole();
   const [question, setQuestion] = useState("");
   const [history, setHistory] = useState<Exchange[]>([]);
   const [error, setError] = useState(false);
 
-  function ask(q: string) {
+  async function ask(q: string) {
     const text = q.trim();
     if (!text) return setError(true);
     setError(false);
     const id = Date.now();
     setHistory((h) => [{ id, question: text, answer: null }, ...h]);
     setQuestion("");
-    // Short pause to mimic a document search. No model is called.
-    window.setTimeout(() => {
-      setHistory((h) => h.map((x) => (x.id === id ? { ...x, answer: answerQuestion(text) } : x)));
-    }, 600);
+    const answer = await askAssistant(text);
+    setHistory((h) => h.map((x) => (x.id === id ? { ...x, answer } : x)));
   }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    ask(question);
+    void ask(question);
   }
 
   return (
@@ -67,8 +75,8 @@ function AssistantPage() {
         <FlaskConical className="size-4" />
         <AlertTitle>Fonction expérimentale simulée</AlertTitle>
         <AlertDescription>
-          Aucune intelligence artificielle n'est connectée : les réponses sont produites par une simple recherche dans
-          5 documents fictifs. Ne l'utilisez pas en cas d'urgence.
+          Aucune intelligence artificielle n'est connectée : les réponses sont produites par une
+          recherche par mots-clés côté API, sur les documents du corpus. Ne l'utilisez pas en cas d'urgence.
         </AlertDescription>
       </Alert>
 
@@ -86,7 +94,7 @@ function AssistantPage() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
-                      ask(question);
+                      void ask(question);
                     }
                   }}
                   rows={3}
@@ -101,7 +109,7 @@ function AssistantPage() {
                       <button
                         key={s}
                         type="button"
-                        onClick={() => ask(s)}
+                        onClick={() => void ask(s)}
                         className="rounded-full border bg-muted/50 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                       >
                         {s}
@@ -143,7 +151,9 @@ function AssistantPage() {
                 <div className="max-w-[85%] rounded-lg rounded-bl-sm border bg-card px-4 py-3 text-sm shadow-card">
                   <p className="leading-relaxed">{x.answer.reponse}</p>
                   <div className="mt-3 border-t pt-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sources citées</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Sources citées
+                    </p>
                     <ol className="mt-1 space-y-1">
                       {x.answer.sources.map((s, i) => (
                         <li key={s.id} className="flex gap-2 text-xs">
@@ -167,7 +177,7 @@ function AssistantPage() {
           </CardHeader>
           <CardContent>
             <ul className="space-y-3">
-              {SOURCES.map((s) => (
+              {assistantSources.map((s) => (
                 <li key={s.id} className="flex gap-2.5">
                   <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <div>

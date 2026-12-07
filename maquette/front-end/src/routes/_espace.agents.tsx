@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDemoWithRole } from "@/lib/demo-store";
 import { fmtDateTime, fmtTime } from "@/lib/format";
 import { SITES } from "@/lib/incidents";
-import { AGENTS, MISSION_STATUSES, PLANNING_DATE, agentName, type MissionStatus } from "@/lib/mock-data";
+import { MISSION_STATUSES, type MissionStatus } from "@/lib/mock-data";
 import { findConflicts, isValidRange, toMinutes, type Shift } from "@/lib/planning";
 import { canPlanShifts } from "@/lib/roles";
 import { cn } from "@/lib/utils";
@@ -40,14 +40,14 @@ const DAY_END = 24 * 60;
 const HOURS = [6, 8, 10, 12, 14, 16, 18, 20, 22, 24];
 
 function AgentsPage() {
-  const { shifts } = useDemoWithRole();
+  const { shifts, agentName } = useDemoWithRole();
   const conflicts = useMemo(() => findConflicts(shifts), [shifts]);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Agents et missions"
-        description="Planning du samedi 14 novembre 2026 (fictif), pointage et missions. Le personnel affiché est fictif."
+        description="Planning du jour, pointage et missions. Données servies par l'API."
       />
 
       {conflicts.length > 0 && (
@@ -87,7 +87,7 @@ function AgentsPage() {
 }
 
 function Planning({ conflictIds }: { conflictIds: Set<string> }) {
-  const { shifts, role } = useDemoWithRole();
+  const { shifts, role, agents, today } = useDemoWithRole();
   const pct = (hhmm: string) => ((toMinutes(hhmm) - DAY_START) / (DAY_END - DAY_START)) * 100;
 
   return (
@@ -108,7 +108,7 @@ function Planning({ conflictIds }: { conflictIds: Set<string> }) {
               ))}
             </div>
             <div className="divide-y rounded-md border">
-              {AGENTS.map((a) => (
+              {agents.map((a) => (
                 <div key={a.id} className="flex items-stretch">
                   <div className="w-36 shrink-0 border-r px-3 py-2.5">
                     <p className="text-sm font-medium">{a.nom}</p>
@@ -119,7 +119,7 @@ function Planning({ conflictIds }: { conflictIds: Set<string> }) {
                       <span key={h} className="absolute inset-y-0 border-l border-dashed border-border" style={{ left: `${((h * 60 - DAY_START) / (DAY_END - DAY_START)) * 100}%` }} />
                     ))}
                     {shifts
-                      .filter((s) => s.agentId === a.id && s.date === PLANNING_DATE)
+                      .filter((s) => s.agentId === a.id && s.date === today)
                       .map((s, idx) => {
                         const conflict = conflictIds.has(s.id);
                         return (
@@ -166,7 +166,7 @@ function Planning({ conflictIds }: { conflictIds: Set<string> }) {
 }
 
 function AddShiftForm() {
-  const { addShift } = useDemoWithRole();
+  const { addShift, agentName, agents, sites, today } = useDemoWithRole();
   const [agentId, setAgentId] = useState("");
   const [site, setSite] = useState("");
   const [debut, setDebut] = useState("16:00");
@@ -175,19 +175,19 @@ function AddShiftForm() {
   const [error, setError] = useState<string | null>(null);
   const [conflicts, setConflicts] = useState<Shift[]>([]);
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setConflicts([]);
     if (!agentId || !site || !libelle.trim()) return setError("Renseignez l'agent, le site et l'intitulé du créneau.");
     if (!isValidRange(debut, fin)) return setError("L'heure de fin doit être postérieure à l'heure de début.");
-    if (toMinutes(debut) < DAY_START) return setError("Le planning simulé commence à 06:00.");
+    if (toMinutes(debut) < DAY_START) return setError("Le planning commence à 06:00.");
     setError(null);
-    const found = addShift({ agentId, site, debut, fin, libelle: libelle.trim(), date: PLANNING_DATE });
+    const found = await addShift({ agentId, site, debut, fin, libelle: libelle.trim(), date: today });
     if (found.length > 0) {
       setConflicts(found);
       return;
     }
-    toast.success("Créneau ajouté au planning (simulation)");
+    toast.success("Créneau ajouté au planning");
     setLibelle("");
   }
 
@@ -221,7 +221,7 @@ function AddShiftForm() {
                 <SelectValue placeholder="Choisir…" />
               </SelectTrigger>
               <SelectContent>
-                {AGENTS.map((a) => (
+                {agents.map((a) => (
                   <SelectItem key={a.id} value={a.id}>
                     {a.nom} — {a.fonction}
                   </SelectItem>
@@ -236,9 +236,9 @@ function AddShiftForm() {
                 <SelectValue placeholder="Choisir…" />
               </SelectTrigger>
               <SelectContent>
-                {SITES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
+                {sites.map((s) => (
+                  <SelectItem key={s.code} value={s.name}>
+                    {s.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -269,11 +269,11 @@ function AddShiftForm() {
 }
 
 function Pointage() {
-  const { pointages, punch } = useDemoWithRole();
+  const { pointages, punch, agents, agentName, myAgentId } = useDemoWithRole();
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {AGENTS.map((a) => {
+        {agents.map((a) => {
           const last = pointages.find((p) => p.agentId === a.id);
           const present = last?.type === "Entrée";
           return (
@@ -293,9 +293,13 @@ function Pointage() {
                   size="sm"
                   variant={present ? "outline" : "default"}
                   className="w-full"
+                  disabled={myAgentId !== a.id}
                   onClick={() => {
-                    const p = punch(a.id);
-                    toast.success(`${p.type} enregistrée pour ${a.nom} (simulation)`);
+                    void punch(a.id)
+                      .then((p) => toast.success(`${p.type} enregistrée pour ${a.nom}`))
+                      .catch((error: unknown) =>
+                        toast.error(error instanceof Error ? error.message : "Pointage refusé"),
+                      );
                   }}
                 >
                   {present ? <LogOut /> : <LogIn />}
@@ -306,7 +310,7 @@ function Pointage() {
           );
         })}
       </div>
-      <SimulatedNote>Pointage simulé : aucun badge, aucune géolocalisation et aucune heure réelle ne sont enregistrés.</SimulatedNote>
+      <SimulatedNote>Pointage : le QR code fixe du site est signé côté serveur, aucun badge ni géolocalisation n'est utilisé.</SimulatedNote>
       <Card className="overflow-hidden shadow-card">
         <Table>
           <TableHeader>
@@ -332,7 +336,7 @@ function Pointage() {
 }
 
 function Missions() {
-  const { missions, setMissionStatus, role } = useDemoWithRole();
+  const { missions, setMissionStatus, role, agentName } = useDemoWithRole();
   const editable = role !== "resident";
   return (
     <Card className="overflow-hidden shadow-card">

@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useDemoWithRole } from "@/lib/demo-store";
 import { fmtDateTime } from "@/lib/format";
-import { DEMO_RESIDENT_ID, REQUEST_TYPES, type Resident } from "@/lib/mock-data";
+import { REQUEST_TYPES, type Resident } from "@/lib/mock-data";
 import { canManageCards } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/_espace/residents")({
 function ResidentsPage() {
   const { residents, role } = useDemoWithRole();
   const isResident = role === "resident";
-  const visible = isResident ? residents.filter((r) => r.id === DEMO_RESIDENT_ID) : residents;
+  const visible = residents;
   const [selectedId, setSelectedId] = useState(visible[0]?.id);
   const selected = visible.find((r) => r.id === selectedId) ?? visible[0];
 
@@ -142,7 +142,7 @@ function ResidentFile({ resident }: { resident: Resident }) {
                 className="mt-3"
                 onClick={() => {
                   toggleCard(resident.id);
-                  toast.success(`Carte ${resident.carte.numero} ${blocked ? "réactivée" : "bloquée"} (simulation)`);
+                  toast.success(`Carte ${resident.carte.numero} ${blocked ? "réactivée" : "bloquée"}`);
                 }}
               >
                 {blocked ? <Unlock /> : <Ban />}
@@ -176,10 +176,10 @@ function ResidentFile({ resident }: { resident: Resident }) {
                   </div>
                   {manager && d.statut === "En attente" && (
                     <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => { decideRequest(resident.id, d.id, "Acceptée"); toast.success(`${d.id} acceptée (simulation)`); }}>
+                      <Button size="sm" variant="outline" onClick={() => { decideRequest(resident.id, d.id, "Acceptée"); toast.success(`${d.id} acceptée`); }}>
                         <Check /> Accepter
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => { decideRequest(resident.id, d.id, "Refusée"); toast.success(`${d.id} refusée (simulation)`); }}>
+                      <Button size="sm" variant="outline" onClick={() => { decideRequest(resident.id, d.id, "Refusée"); toast.success(`${d.id} refusée`); }}>
                         <X /> Refuser
                       </Button>
                     </div>
@@ -204,7 +204,7 @@ function NewRequestForm({ onSubmit }: { onSubmit: (type: string, commentaire?: s
     e.preventDefault();
     if (!type) return setError(true);
     onSubmit(type, commentaire.trim() || undefined);
-    toast.success("Demande envoyée (simulation)", { description: "Aucun gestionnaire réel ne la recevra." });
+    toast.success("Demande envoyée", { description: "Le gestionnaire du site la recevra." });
     setType("");
     setCommentaire("");
     setError(false);

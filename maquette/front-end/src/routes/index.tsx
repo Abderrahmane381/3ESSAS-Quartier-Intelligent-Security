@@ -37,17 +37,23 @@ function LoginPage() {
   const [motDePasse, setMotDePasse] = useState("");
   const [role, setRoleChoice] = useState<RoleId>("gestionnaire");
   const [submitted, setSubmitted] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const idMissing = identifiant.trim() === "";
   const pwdMissing = motDePasse.trim() === "";
   const showError = submitted && (idMissing || pwdMissing);
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setSubmitted(true);
     if (idMissing || pwdMissing) return;
-    setRole(role);
-    navigate({ to: homePathForRole(role) });
+    setAuthError(null);
+    try {
+      await setRole(role);
+      navigate({ to: homePathForRole(role) });
+    } catch {
+      setAuthError("Connexion impossible : vérifiez que l'API est démarrée et que la base est initialisée.");
+    }
   }
 
   return (
@@ -97,7 +103,7 @@ function LoginPage() {
 
           <h2 className="text-2xl font-semibold tracking-tight">Connexion</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Connexion simulée : saisissez des valeurs fictives (ex. « demo »).
+            Connexion de démonstration : le rôle choisi ouvre le compte de test correspondant.
           </p>
 
           <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
@@ -109,6 +115,13 @@ function LoginPage() {
                   Veuillez renseigner{" "}
                   {idMissing && pwdMissing ? "l'identifiant et le mot de passe" : idMissing ? "l'identifiant" : "le mot de passe"}.
                 </AlertDescription>
+              </Alert>
+            )}
+            {authError && (
+              <Alert variant="destructive">
+                <CircleAlert className="size-4" />
+                <AlertTitle>API indisponible</AlertTitle>
+                <AlertDescription>{authError}</AlertDescription>
               </Alert>
             )}
 
@@ -157,16 +170,16 @@ function LoginPage() {
             </div>
 
             <Button type="submit" className="w-full">
-              Se connecter (simulation)
+              Se connecter
             </Button>
           </form>
 
           <div className="mt-6 flex gap-2.5 rounded-md border bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
             <Lock className="mt-0.5 size-3.5 shrink-0" />
             <p>
-              <span className="font-semibold text-foreground">Confidentialité :</span> cette maquette ne vérifie,
-              ne conserve et ne transmet aucun identifiant. N'utilisez pas vos identifiants réels. Toutes les
-              personnes, lieux et événements affichés sont fictifs.
+              <span className="font-semibold text-foreground">Confidentialité :</span> cette démonstration
+              utilise des comptes de test (mot de passe <code className="font-mono">demo1234</code>). N'utilisez
+              pas d'identifiants réels. Les personnes et les lieux affichés sont générés.
             </p>
           </div>
         </div>

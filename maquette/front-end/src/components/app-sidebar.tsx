@@ -27,7 +27,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ModuleTagBadge } from "@/components/status-badge";
 import { useDemoWithRole } from "@/lib/demo-store";
-import { MODULES, ROLES, isRoleId, modulesForRole, type ModuleId } from "@/lib/roles";
+import { MODULES, ROLES, homePathForRole, isRoleId, modulesForRole, type ModuleId } from "@/lib/roles";
 
 const ICONS: Record<ModuleId, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -95,7 +95,13 @@ export function AppSidebar() {
             <label htmlFor="role-switch" className="text-[11px] font-medium uppercase tracking-wider text-sidebar-foreground/60">
               Rôle simulé
             </label>
-            <Select value={role} onValueChange={(v) => isRoleId(v) && setRole(v)}>
+            <Select
+              value={role}
+              onValueChange={(v) => {
+                if (!isRoleId(v)) return;
+                void setRole(v).then(() => navigate({ to: homePathForRole(v) }));
+              }}
+            >
               <SelectTrigger id="role-switch" className="h-8 border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground">
                 <SelectValue />
               </SelectTrigger>
