@@ -1,7 +1,10 @@
 /** Minimal fetch wrapper for the 3ESSAS API (session cookie based). */
 
+const RAW_BASE_URL = import.meta.env["VITE_API_URL"] as string | undefined;
+// Treat an empty injected value as "not configured" so a mis-built bundle falls
+// back to the local API instead of firing requests at the site root ("/").
 const BASE_URL =
-  (import.meta.env["VITE_API_URL"] as string | undefined) ?? "http://localhost:8000/api";
+  RAW_BASE_URL && RAW_BASE_URL.trim() !== "" ? RAW_BASE_URL : "http://localhost:8000/api";
 
 export class ApiError extends Error {
   readonly code: string;
