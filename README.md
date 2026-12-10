@@ -14,6 +14,29 @@ Prototype of a **residential parking management** platform (French UI): incident
 
 > The front-end reads and writes **real data through the API**: no fixture data remains in `src/`. Start the API before the front-end.
 
+## Quickest start — Docker (recommended)
+
+Everything (PostgreSQL + FastAPI + TanStack Start UI, behind an nginx proxy) runs
+with Docker, and a pre-generated demo dump is loaded automatically — no Python,
+Node, Bun or Postgres install required. From the `maquette/` folder:
+
+```bash
+cp .env.example .env          # optional: sensible defaults exist without it
+docker compose up --build     # first run builds images and imports the demo dump
+```
+
+Then open:
+
+- **App** → <http://localhost:8080>
+- **API docs (Swagger)** → <http://localhost:8080/docs>
+
+Stop with `docker compose down` (add `-v` to wipe the database volume). The
+dump lives in `maquette/database/init/01-dump.sql`; helper scripts
+`maquette/scripts/{seed-db,dump-db,reset-db}.sh` regenerate/refresh/reset the
+data. Full details: **`maquette/DOCKER.md`**.
+
+Prefer running the services directly on the host? Follow the manual steps below.
+
 ## Prerequisites
 
 - **Bun** ≥ 1.2 (`bun --version`)

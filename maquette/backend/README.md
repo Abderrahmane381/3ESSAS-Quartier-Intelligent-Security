@@ -4,6 +4,10 @@ FastAPI + SQLAlchemy 2.0 (async) + PostgreSQL. No Prisma, no Node server.
 
 Scope: make the screens of `maquette/` work against real persisted data — auth, RBAC, incidents, parking, planning, missions, pointage, residents, dashboard, documentary assistant. It is an **MVP prototype**: small, readable, tested, no queue/worker/search infrastructure.
 
+> **Docker:** the whole stack (this API + PostgreSQL + the front-end) also runs
+> with `docker compose up --build` from `maquette/`. See **`maquette/DOCKER.md`**.
+> The image installs production dependencies only and serves `/api` behind nginx.
+
 ---
 
 ## Quickstart
