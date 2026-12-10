@@ -1,0 +1,91 @@
+# 3ESSAS maquette — full stack (PostgreSQL + FastAPI + TanStack Start + nginx)
+#
+#   cp .env.example .env      # once, then adjust secrets if you want
+#   docker compose up --build # first run builds images and loads the data dump
+#
+# Entry points:
+#   http://localhost:8080     -> the application (nginx: UI + /api + /docs)
+#   http://localhost:8000/docs-> Swagger UI (direct backend access)
+name: 3essas-maquette
+
+services:
+  # ------------------------------------------------------------------ database
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-3essas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-3essas}
+      POSTGRES_DB: ${POSTGRES_DB:-3essas}
+    ports:
+      # Reach PostgreSQL from the host (GUI/CLI). 5433 avoids clashing with a
+      # local Postgres already listening on 5432.
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      # Postgres 18 stores data in a versioned subdirectory, so mount the
+      # parent (/var/lib/postgresql), not .../data — see the image release notes.
+      - db_data:/var/lib/postgresql
+      # On a FRESH volume Postgres runs every *.sql file below automatically,
+      # which is how the pre-generated demo dump gets loaded for new users.
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-3essas} -d ${POSTGRES_DB:-3essas}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # ------------------------------------------------------------------- backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-3essas}:${POSTGRES_PASSWORD:-3essas}@db:5432/${POSTGRES_DB:-3essas}
+      SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret}
+      QR_SECRET: ${QR_SECRET:-dev-qr-secret}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-12}
+      CORS_ORIGINS: '${CORS_ORIGINS:-["http://localhost:8080","http://localhost:8000","http://localhost:3000"]}'
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Direct API access (Swagger, scripts). The UI reaches the API via nginx.
+      - "${BACKEND_PORT:-8000}:8000"
+
+  # ------------------------------------------------------------------ frontend
+  frontend:
+    build:
+      context: ./front-end
+      dockerfile: Dockerfile
+      args:
+        # Relative URL -> the browser hits the same origin, nginx proxies /api.
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    expose:
+      - "3000"
+
+  # --------------------------------------------------------------- edge proxy
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${PROXY_PORT:-8080}:80"
+    depends_on:
+      - frontend
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:

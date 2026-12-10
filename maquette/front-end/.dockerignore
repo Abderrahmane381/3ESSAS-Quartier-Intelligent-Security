@@ -1,0 +1,23 @@
+# Installed dependencies and build artifacts
+node_modules/
+.output/
+.dist/
+dist/
+.vinxi/
+.nitro/
+.tanstack/
+.wrangler/
+
+# VCS / editor / local env
+.git/
+.gitignore
+.vscode/
+.idea/
+*.local
+.env
+.dev.vars
+
+# Docs and test harness (not needed to build the image)
+README.md
+src/test/
+vitest.config.ts
